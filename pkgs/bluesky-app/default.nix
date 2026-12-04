@@ -14,7 +14,7 @@ let
     owner = "bluesky-social";
     repo = "social-app";
     tag = version;
-    hash = "sha256-AcjZj9fH4IvtHnjO7ppEwwfBHyb97VoqPttgDKAlsGo=";
+    hash = "sha256-Oagmta2M0922iOpw0N6vSQ06l2tNgwI3/FyHVR0V1ZI=";
   };
   nodejs_pin = nodejs_24;
   # pinning per https://nixos.org/manual/nixpkgs/unstable/#javascript-pnpm
@@ -34,7 +34,7 @@ let
       inherit version src;
       inherit pnpm;
       fetcherVersion = 4;
-      hash = "sha256-P4dFicfV0+ygwi2UbgG8zTau+QTzb2hcziJ15/bioN0=";
+      hash = "sha256-f6ldVIDB4YWnrbxaTWxzd7f8Oo1smdixo3w2boNldSE=";
     };
 
     # to avoid JavaScript heap exhaustion issues, matching
