@@ -17,11 +17,10 @@ pkgs.stdenv.mkDerivation {
   ];
 
   buildInputs = [
-    pkgs.stdenv.cc.cc.lib
-    pkgs.gtk2
-    pkgs.cairo
-    pkgs.pango
+    pkgs.fontconfig
     pkgs.lttng-ust_2_12
+    pkgs.stdenv.cc.cc.lib
+    pkgs.zlib
   ];
 
   unpackPhase = ''
@@ -40,6 +39,9 @@ pkgs.stdenv.mkDerivation {
 
   installPhase = ''
     cp -r data/noarch $out/
+    # we skip the yad callsite; drop it so autoPatchelfHook doesn't need its deps
+    # (in particular, it needs gtk2 which nixpkgs deprecates)
+    rm -r $out/support/yad
     mkdir $out/bin
     makeWrapper "$out/game/Stardew Valley" $out/bin/stardew-valley \
       --prefix LD_LIBRARY_PATH : "$ldLibraryPath"
