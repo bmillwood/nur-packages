@@ -34,7 +34,7 @@ pkgs.stdenv.mkDerivation {
     pkgs.icu
     pkgs.libGL
     pkgs.libxrandr
-    pkgs.libpulseaudio
+    pkgs.pipewire
   ]}";
 
   installPhase = ''
