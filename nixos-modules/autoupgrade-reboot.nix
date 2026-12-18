@@ -1,12 +1,16 @@
 { config, lib, pkgs, ... }:
 let
-  cfg = config.services.autoupgrade;
+  cfg = config.services.autoupgrade-reboot;
   inherit (lib) mkOption types;
 in
 {
   options = {
-    services.autoupgrade = {
-      enable = lib.mkEnableOption "autoupgrade";
+    services.autoupgrade-reboot = {
+      enable = lib.mkEnableOption ''
+        periodically updating the nixpkgs submodule of /etc/nixos, building
+        the result as the default boot entry, committing it, and rebooting
+        into it
+      '';
       sendmail = mkOption {
         type = types.package;
       };
@@ -23,7 +27,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    systemd.services.autoupgrade = {
+    systemd.services.autoupgrade-reboot = {
       serviceConfig = {
         Type = "oneshot";
       };
@@ -51,7 +55,7 @@ in
           git diff-index --exit-code HEAD \
             && git submodule update --remote \
             && ! git diff-index --exit-code HEAD \
-            && time nixos-rebuild --install-bootloader --no-build-output switch \
+            && time nixos-rebuild --install-bootloader --no-build-output boot \
             && git commit -am autoupgrade --author="${cfg.gitAuthor}"
         } &> "$log"
         status=$?
@@ -60,7 +64,7 @@ in
         sendfile() {
           {
             echo "To: $1"
-            echo "Subject: autoupgrade exited $status: $log"
+            echo "Subject: autoupgrade-reboot exited $status: $log"
             echo "MIME-Version: 1.0"
             echo "Content-Type: text/plain; charset=UTF-8"
             # base64-encode because long lines are invalid in SMTP and msmtp
@@ -73,13 +77,18 @@ in
           } | sendmail -t "$1"
         }
         sendfile "${cfg.recipient}" "$log"
+        # nonzero status includes "nothing to upgrade", so this only reboots
+        # into a generation that was just built and committed
+        if [ "$status" -eq 0 ]; then
+          systemctl reboot
+        fi
       '';
     };
-    systemd.timers.autoupgrade = {
+    systemd.timers.autoupgrade-reboot = {
       wantedBy = [ "timers.target" ];
       timerConfig = {
         OnCalendar = cfg.schedule;
-        Unit = "autoupgrade.service";
+        Unit = "autoupgrade-reboot.service";
       };
     };
   };
