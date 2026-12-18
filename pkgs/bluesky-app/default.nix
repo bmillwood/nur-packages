@@ -58,6 +58,17 @@ let
       fi
     '';
 
+    # With Expo's experimental tree shaking (which, I think, keeps every
+    # module's AST around for whole-graph analysis), Metro's main process
+    # holds 3.5GB+ of live heap for 1.139.1. On a ~4GB machine that swaps until GC is so slow that V8 gives
+    # up ("Ineffective mark-compacts near heap limit"), even under the 4GB
+    # cap. Without it the main process peaks at ~1.1GB and the build takes
+    # ~10min instead of failing, for +11% gzipped JS on initial load.
+    postPatch = ''
+      substituteInPlace package.json --replace-fail \
+        'EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH=1 EXPO_UNSTABLE_TREE_SHAKING=1 ' ""
+    '';
+
     # see above: rm the downloaded binary because pnpm will put
     # node_modules/.bin on our PATH when running scripts, and it doesn't work
     # (having not been autoPatchElf'd)
