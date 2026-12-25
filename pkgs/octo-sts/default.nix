@@ -6,7 +6,7 @@
 
 buildGoModule rec {
   pname = "octo-sts";
-  version = "0.14.4"; # renovate: datasource=github-tags depName=octo-sts/app
+  version = "0.15.0"; # renovate: datasource=github-tags depName=octo-sts/app
 
   src = fetchFromGitHub {
     owner = "octo-sts";
