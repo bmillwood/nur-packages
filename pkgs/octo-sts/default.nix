@@ -12,10 +12,10 @@ buildGoModule rec {
     owner = "octo-sts";
     repo = "app";
     tag = "v${version}";
-    hash = "sha256-B3hd/mP8fxOSyltrh4ySn16rEkiUjJ2ZpTDxETMjrjY=";
+    hash = "sha256-osBa+v2Zihug5PhA1X2ZegK4FkS5nuUGrLQ8+cTRtug=";
   };
 
-  vendorHash = "sha256-eHGQwnshnC8YGcGtpLMwyTBlM/t/YD82mE/Bmp2oB/g=";
+  vendorHash = "sha256-jTrApMT8Na/15x4KeRzpjCvlkgYRFJc5u+zA/vE80Hk=";
 
   # The token exchange service and the webhook that validates trust policies
   # as PR check runs. The probers and policy-cleanup job are parts of
