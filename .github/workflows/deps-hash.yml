@@ -48,7 +48,6 @@ jobs:
       - name: Recompute hashes
         env:
           DRY_RUN: ${{ github.event_name == 'pull_request' }}
-          GIT_USER: ${{ github.actor }}
         run: |
           # nix-update arguments some packages need, by attribute name.
           declare -A extra_args=(
@@ -67,8 +66,10 @@ jobs:
           if git diff --exit-code; then
             echo "No changes to commit"
           else
-            git config --global user.name "$GIT_USER"
-            git config --global user.email "${GIT_USER}[bot]@users.noreply.github.com"
+            # Renovate stops rebasing a branch once someone else has committed to
+            # it, so commit under the same identity it used.
+            git config --global user.name "$(git log -1 --format=%an)"
+            git config --global user.email "$(git log -1 --format=%ae)"
             git commit -am "${{ github.workflow }}"
             "$DRY_RUN" || git push
           fi
