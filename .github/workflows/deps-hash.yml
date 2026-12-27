@@ -67,9 +67,10 @@ jobs:
             echo "No changes to commit"
           else
             # Renovate stops rebasing a branch once someone else has committed to
-            # it, so commit under the same identity it used.
-            git config --global user.name "$(git log -1 --format=%an)"
-            git config --global user.email "$(git log -1 --format=%ae)"
+            # it, unless their email is in RENOVATE_GIT_IGNORED_AUTHORS, as this
+            # one is in bmillwood/renovateconfig.
+            git config --global user.name 'bmillwood-renovate[bot]'
+            git config --global user.email 'bmillwood-renovate[bot]@users.noreply.github.com'
             git commit -am "${{ github.workflow }}"
             "$DRY_RUN" || git push
           fi
