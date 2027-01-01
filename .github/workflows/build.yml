@@ -24,7 +24,7 @@ jobs:
           - <YOUR_REPO_NAME>
         nixpkgs:
           - name: nixos-unstable
-            git-version: cdaea047fcab9e534ffff5011e32872ec500665d # renovate: datasource=git-refs depName=NixOS/nixpkgs packageName=https://github.com/NixOS/nixpkgs currentValue=nixos-unstable
+            git-version: 11059ad89cac3bcc4be50a035eeceb52e0545eec # renovate: datasource=git-refs depName=NixOS/nixpkgs packageName=https://github.com/NixOS/nixpkgs currentValue=nixos-unstable
     runs-on: ubuntu-latest
     steps:
     - name: Checkout repository
