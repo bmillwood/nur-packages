@@ -7,7 +7,7 @@ in
   options = {
     services.autoupgrade-reboot = {
       enable = lib.mkEnableOption ''
-        periodically updating the nixpkgs submodule of /etc/nixos, building
+        periodically updating the pinned dependencies of /etc/nixos, building
         the result as the default boot entry, committing it, and rebooting
         into it
       '';
@@ -22,6 +22,18 @@ in
       };
       schedule = mkOption {
         type = types.str;
+      };
+      updateCommand = mkOption {
+        type = types.str;
+        default = "git submodule update --remote";
+        example = lib.literalExpression ''
+          # npins needs nix on its PATH
+          "PATH=''${config.nix.package}/bin:$PATH ''${lib.getExe pkgs.npins} update"
+        '';
+        description = ''
+          Shell command, run in /etc/nixos, that updates the pinned
+          dependencies in the working tree, without committing.
+        '';
       };
     };
   };
@@ -53,7 +65,7 @@ in
         set +e # still send the e-mail if it fails
         {
           git diff-index --exit-code HEAD \
-            && git submodule update --remote \
+            && ${cfg.updateCommand} \
             && ! git diff-index --exit-code HEAD \
             && time nixos-rebuild --install-bootloader --no-build-output boot \
             && git commit -am autoupgrade --author="${cfg.gitAuthor}"
